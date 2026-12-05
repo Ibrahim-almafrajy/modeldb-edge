@@ -215,7 +215,7 @@ function memoryNote(winner, rows) {
   return "";
 }
 
-// What a model-name leaderboard would show for the same limits, and whether that
+// What a model-name summary would show for the same limits, and whether that
 // row is a real file. The summary keeps each model's smallest file, fastest speeds
 // and best MMLU, which can come from different quantizations.
 function showIdentity(summary, rows, matches, thresholds) {
@@ -228,7 +228,7 @@ function showIdentity(summary, rows, matches, thresholds) {
   const real = files.some(row => fields.every(f => row[f] === summary[f]));
   const scoreFiles = files.filter(row => row.score === summary.score);
   const witness = matches.find(row => row.model === summary.model && row.score === summary.score);
-  box.append(node("h3", "A model-name leaderboard would say"));
+  box.append(node("h3", "A model-name summary would say"));
   box.append(node("p", `${summary.model}: ${summary.score}% MMLU, ${summary.size} GB, ${summary.decode} tok/s generation, ${summary.prefill} tok/s prompt.`, "claim"));
   const verdict = [];
   verdict.push(real ? "One file has all four of these values." : "No single file has all four of these values.");
