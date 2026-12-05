@@ -142,3 +142,6 @@ button.chip.small.ghost { border-style: dashed; color: var(--muted); }
 @keyframes pi-spin { to { transform:rotate(360deg); } }
 @media(prefers-reduced-motion:reduce) { #ask[aria-busy] #ask-button::before { animation:none; } }
 @media(max-width:800px) { .hero-ask .finder-grid { grid-template-columns:minmax(0,1fr); align-items:start; } }
+
+/* Archivo kerns a hyphen away from a following 1 or 0 at bold weights ("OLMoE- 1B"); model IDs read cleaner without kerning. */
+#identity p.claim, #variant-choice, #selected { font-kerning: none; }

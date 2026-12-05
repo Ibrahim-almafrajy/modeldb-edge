@@ -51,6 +51,8 @@ function activeRows() {
   });
 }
 
+// MMLU is always shown with one decimal, so 38.0 is never read as a rounded 38.3.
+const pc = v => v == null ? v : Number(v).toFixed(1);
 function pct(now, before) {
   const delta = 100 * (now - before) / before;
   if (delta === 0) return "0%";
@@ -131,7 +133,7 @@ function showWinner(matches, byVariant, rows) {
   const winner = matches.find(row => row.variant === inspected) || matches[0];
   const picker = byId("variant-choice");
   picker.replaceChildren(...matches.map((row, i) => new Option(
-    (i === 0 ? "Recommended · " : "") + row.model + " · " + row.quant + " · " + row.score + "% MMLU", row.variant)));
+    (i === 0 ? "Recommended · " : "") + row.model + " · " + row.quant + " · " + pc(row.score) + "% MMLU", row.variant)));
   if (winner) picker.value = winner.variant;
   inspected = winner && winner !== matches[0] ? winner.variant : null;
   byId("variant-picker").hidden = matches.length < 2;
@@ -158,7 +160,7 @@ function showWinner(matches, byVariant, rows) {
     for (const [label, field, suffix] of fields) {
       if (winner[field] == null) continue;
       const group = node("div", "");
-      const value = node("dd", winner[field] + suffix);
+      const value = node("dd", (field === "score" ? pc(winner[field]) : winner[field]) + suffix);
       value.append(node("span", ours(field) ? "our file" : "published", ours(field) ? "src verified" : "src inherited"));
       group.append(node("dt", label), value);
       byId("metrics").append(group);
@@ -192,7 +194,7 @@ function showWinner(matches, byVariant, rows) {
   byId("ram-note").textContent = ramNote;
   byId("ram-note").hidden = !ramNote;
   byId("baseline").textContent = (reasons.length
-    ? `${scope} ${global.model} ${global.quant} (${global.score}%) is excluded. ${reasons.join(". ")}.`
+    ? `${scope} ${global.model} ${global.quant} (${pc(global.score)}%) is excluded. ${reasons.join(". ")}.`
     : `The ${scope.charAt(0).toLowerCase() + scope.slice(1)} also meets these limits.`);
 }
 
@@ -229,16 +231,16 @@ function showIdentity(summary, rows, matches, thresholds) {
   const scoreFiles = files.filter(row => row.score === summary.score);
   const witness = matches.find(row => row.model === summary.model && row.score === summary.score);
   box.append(node("h3", "A model-name summary would say"));
-  box.append(node("p", `${summary.model}: ${summary.score}% MMLU, ${summary.size} GB, ${summary.decode} tok/s generation, ${summary.prefill} tok/s prompt.`, "claim"));
+  box.append(node("p", `${summary.model}: ${pc(summary.score)}% MMLU, ${summary.size} GB, ${summary.decode} tok/s generation, ${summary.prefill} tok/s prompt.`, "claim"));
   const verdict = [];
   verdict.push(real ? "One file has all four of these values." : "No single file has all four of these values.");
   if (witness) {
-    verdict.push(`The ${summary.score}% file (${witness.quant}) meets your limits.`);
+    verdict.push(`The ${pc(summary.score)}% file (${witness.quant}) meets your limits.`);
     box.className = "id-ok";
   } else {
     const lower = text => text.charAt(0).toLowerCase() + text.slice(1);
     const why = scoreFiles.map(row => `${row.quant} (${exclusions(row, thresholds).map(lower).join("; ")})`);
-    verdict.push(`The ${summary.score}% score belongs to ${why.join(" and ")}, ${scoreFiles.length > 1 ? "so none of them fits" : "so that file breaks"} your limits.`);
+    verdict.push(`The ${pc(summary.score)}% score belongs to ${why.join(" and ")}, ${scoreFiles.length > 1 ? "so none of them fits" : "so that file breaks"} your limits.`);
     box.className = "id-bad";
   }
   box.append(node("p", verdict.join(" ")));
@@ -290,7 +292,7 @@ function showFixes(winner, rows) {
   box.append(node("p", "The smallest single change that gives a file:"));
   const list = node("ul", "");
   for (const fix of fixes) {
-    const button = node("button", `${fix.text} \u2192 ${fix.best.model} ${fix.best.quant} (${fix.best.score}% MMLU)`);
+    const button = node("button", `${fix.text} \u2192 ${fix.best.model} ${fix.best.quant} (${pc(fix.best.score)}% MMLU)`);
     button.type = "button";
     button.addEventListener("click", () => { fix.apply(); allRows = VIEW === "variants"; render(); });
     const item = node("li", "");
@@ -339,7 +341,7 @@ function showTable(rows, byVariant, includeExcluded) {
     const model = node("td", "");
     model.append(node("span", row.model, "model"), node("span", row.quant, "quant"));
     tr.append(model);
-    for (const field of ["score", "size", "decode", "prefill"]) tr.append(node("td", row[field] ?? "Missing"));
+    for (const field of ["score", "size", "decode", "prefill"]) tr.append(node("td", field === "score" && row[field] != null ? pc(row[field]) : row[field] ?? "Missing"));
     if (measured) {
       const m = measuredBy.get(row.variant);
       const pub = speedSource() === "measured" && m ? data.variants.find(r => r.variant === row.variant) : null;
