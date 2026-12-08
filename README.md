@@ -1,6 +1,6 @@
-# Spec2LM
+# ModelDB-Edge
 
-Spec2LM finds a quantized LLM file for a Raspberry Pi 5 (8 GB) that fits limits you set on file size, peak memory, generation speed, prompt speed, and MMLU accuracy. It ranks 128 published variants in the browser and includes measurements of five files on our own Pi. A small local FastAPI app serves the page and reads numeric limits from a sentence; no API key or network model is needed.
+ModelDB-Edge finds a quantized LLM file for a Raspberry Pi 5 (8 GB) that fits limits you set on file size, peak memory, generation speed, prompt speed, and MMLU accuracy. It ranks 128 published variants in the browser and includes measurements of five files on our own Pi. A small local FastAPI app serves the page and reads numeric limits from a sentence; no API key or network model is needed.
 
 ## Quick start
 
@@ -9,8 +9,8 @@ Needs Python 3 (tested with 3.13) and an internet connection for the page fonts 
 Windows (PowerShell):
 
 ```powershell
-git clone https://github.com/Ibrahim-almafrajy/spec2lm
-cd spec2lm
+git clone https://github.com/Ibrahim-almafrajy/modeldb-edge
+cd modeldb-edge
 py -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.txt
 .venv\Scripts\python -m uvicorn app:app --port 8000
@@ -19,8 +19,8 @@ py -m venv .venv
 macOS / Linux:
 
 ```sh
-git clone https://github.com/Ibrahim-almafrajy/spec2lm
-cd spec2lm
+git clone https://github.com/Ibrahim-almafrajy/modeldb-edge
+cd modeldb-edge
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
 .venv/bin/python -m uvicorn app:app --port 8000
